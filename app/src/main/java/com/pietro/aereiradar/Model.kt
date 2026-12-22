@@ -92,14 +92,16 @@ fun distanceKm(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
     return 2 * 6371.0 * asin(sqrt(a.coerceIn(0.0, 1.0)))
 }
 
-/** Colour scale for altitude: warm near the ground, cold at cruise level. Same idea as tar1090. */
+/** Colour scale for altitude: warm near the ground, cold at cruise level. The whole interface takes its colours from here. */
 object AltitudeScale {
     const val STEP_FT = 2000
     const val TOP_FT = 40000
     const val BANDS = TOP_FT / STEP_FT + 1
     const val GROUND = BANDS          // on the ground
     const val UNKNOWN = BANDS + 1     // no altitude received
-    private val stops = listOf(0 to 8f, 8000 to 42f, 16000 to 110f, 24000 to 175f, 32000 to 215f, 40000 to 290f)
+
+    /** Evenly spaced from 0 to [TOP_FT]; all light enough to carry black text. */
+    val COLORS = listOf(0xFFFF703A, 0xFFFFC41C, 0xFFA8E234, 0xFF26DEB2, 0xFF54B2FF, 0xFFBE9AFF).map { it.toInt() }
 
     fun band(a: Aircraft): Int = when {
         a.onGround -> GROUND
@@ -108,14 +110,16 @@ object AltitudeScale {
     }
 
     fun argb(band: Int): Int {
-        if (band == GROUND) return 0xFFB08968.toInt()
-        if (band >= UNKNOWN) return 0xFFB8C2CC.toInt()
-        val ft = band * STEP_FT
-        val i = stops.indexOfLast { it.first <= ft }.coerceAtMost(stops.size - 2)
-        val (f0, h0) = stops[i]
-        val (f1, h1) = stops[i + 1]
-        val hue = h0 + (h1 - h0) * (ft - f0) / (f1 - f0)
-        return android.graphics.Color.HSVToColor(floatArrayOf(hue, 0.72f, 1f))
+        if (band == GROUND) return 0xFFC79A72.toInt()
+        if (band >= UNKNOWN) return 0xFFC4C6CE.toInt()
+        val at = band * STEP_FT / TOP_FT.toFloat() * (COLORS.size - 1)
+        val i = at.toInt().coerceAtMost(COLORS.size - 2)
+        fun mix(shift: Int): Int {
+            val a = COLORS[i] shr shift and 0xFF
+            val b = COLORS[i + 1] shr shift and 0xFF
+            return (a + (b - a) * (at - i)).toInt() shl shift
+        }
+        return 0xFF shl 24 or mix(16) or mix(8) or mix(0)
     }
 
     fun css(band: Int) = String.format("#%06X", argb(band) and 0xFFFFFF)

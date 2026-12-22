@@ -2,35 +2,51 @@ import java.util.Properties
 
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
+}
+
+// The upload key for Google Play stays outside the project; without it the release build is simply left unsigned.
+val signing = Properties().apply {
+    File(System.getProperty("user.home"), ".config/officina-icaro/firma.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
 }
 
 android {
     namespace = "com.pietro.aereiradar"
-    compileSdk = 36
+    compileSdk { version = release(37) }
     buildToolsVersion = "36.0.0"
 
     defaultConfig {
         applicationId = "com.pietro.aereiradar"
         minSdk = 31
         targetSdk = 36
-        versionCode = 4
-        versionName = "1.3"
+        versionCode = 6
+        versionName = "2.0"
         ndk { abiFilters += "arm64-v8a" }
     }
-    buildTypes { release { isMinifyEnabled = false } }
+    if (!signing.isEmpty) signingConfigs.create("play") {
+        storeFile = file(signing.getProperty("storeFile"))
+        storePassword = signing.getProperty("storePassword")
+        keyAlias = signing.getProperty("keyAlias")
+        keyPassword = signing.getProperty("keyPassword")
+    }
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+            signingConfig = signingConfigs.findByName("play")
+        }
+        // -PaereiFoto: a separate copy for the store screenshots, so the installed app and its location stay out of them
+        debug { if (providers.gradleProperty("aereiFoto").isPresent) applicationIdSuffix = ".foto" }
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions { jvmTarget = "17" }
     buildFeatures {
         compose = true
         buildConfig = true
     }
     packaging { resources { excludes += "/META-INF/{AL2.0,LGPL2.1}" } }
-    sourceSets["main"].jniLibs.srcDir(layout.buildDirectory.dir("nativeLibs"))
+    sourceSets["main"].jniLibs.directories.add(layout.buildDirectory.dir("nativeLibs").get().asFile.path)
 }
 
 // The native receiver is built with the system CMake and make: the SDK's own CMake/Ninja are not installed.
@@ -54,12 +70,13 @@ val buildNative by tasks.registering(Exec::class) {
 tasks.named("preBuild") { dependsOn(buildNative) }
 
 dependencies {
-    implementation(platform("androidx.compose:compose-bom:2025.02.00"))
-    implementation("androidx.core:core-ktx:1.15.0")
-    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
-    implementation("androidx.activity:activity-compose:1.10.0")
+    implementation(platform("androidx.compose:compose-bom:2026.09.00"))
+    implementation("androidx.core:core-ktx:1.19.1")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.0")
+    implementation("androidx.activity:activity-compose:1.13.0")
     implementation("androidx.compose.ui:ui")
-    implementation("androidx.compose.material3:material3")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+    implementation("androidx.compose.material3:material3:1.5.0")
+    implementation("androidx.graphics:graphics-shapes:1.1.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     implementation("org.maplibre.gl:android-sdk:12.3.1")
 }

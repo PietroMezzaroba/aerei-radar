@@ -13,6 +13,8 @@ import android.os.Handler
 import android.os.Looper
 import android.view.Gravity
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -28,6 +30,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.graphics.PathParser
+import androidx.core.graphics.toColorInt
+import androidx.graphics.shapes.toPath
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -43,6 +47,7 @@ import org.maplibre.android.maps.MapLibreMapOptions
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression
+import org.maplibre.android.style.layers.BackgroundLayer
 import org.maplibre.android.style.layers.CircleLayer
 import org.maplibre.android.style.layers.FillLayer
 import org.maplibre.android.style.layers.LineLayer
@@ -57,13 +62,28 @@ import org.maplibre.geojson.Point
 
 private const val ONLINE_STYLE = "https://tiles.openfreemap.org/styles/dark"
 private const val OFFLINE_STYLE = "asset://offline.json"
+private const val SEA = "#08090B"
+private const val LAND = "#24262B"
+private val NIGHT = 0xFF0B0B0E.toInt()
 
 /** Lets the rest of the interface move the map. */
 class MapController {
     internal var map: MapLibreMap? = null
+    internal var coveredPx = 0      // height of the sheet at the bottom of the map
+    internal var coveredLeftPx = 0  // its width, when it stands on the left
+
     fun flyTo(lat: Double, lon: Double, minZoom: Double) {
         val m = map ?: return
-        m.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(lat, lon), maxOf(m.cameraPosition.zoom, minZoom)), 700)
+        val to = CameraPosition.Builder().target(LatLng(lat, lon)).zoom(maxOf(m.cameraPosition.zoom, minZoom))
+            .padding(coveredLeftPx.toDouble(), 0.0, 0.0, coveredPx.toDouble()).build()
+        m.animateCamera(CameraUpdateFactory.newCameraPosition(to), 700)
+    }
+
+    /** Moves the map only if the point is outside the part that can be seen. */
+    fun reveal(lat: Double, lon: Double) {
+        val m = map ?: return
+        val p = m.projection.toScreenLocation(LatLng(lat, lon))
+        if (p.x < coveredLeftPx + 0.08f * m.width || p.x > 0.92f * m.width || p.y < 0.14f * m.height || p.y > 0.95f * (m.height - coveredPx)) flyTo(lat, lon, 0.0)
     }
 }
 
@@ -76,6 +96,7 @@ fun RadarMap(
     selected: String?,
     onSelect: (String?) -> Unit,
     bottomInset: Dp,
+    leftInset: Dp,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -83,13 +104,15 @@ fun RadarMap(
     val select by rememberUpdatedState(onSelect)
     var style by remember { mutableStateOf<Style?>(null) }
     var ready by remember { mutableStateOf<MapLibreMap?>(null) }
-    var online by remember { mutableStateOf(isOnline(context)) }
+    var connected by remember { mutableStateOf(isOnline(context)) }
+    var serverDown by remember { mutableStateOf(false) }
+    val online = connected && !serverDown
     var shown by remember { mutableStateOf<Boolean?>(null) }
 
     val view = remember {
         MapLibre.getInstance(context)
         val options = MapLibreMapOptions.createFromAttributes(context)
-            .foregroundLoadColor(0xFF0B1118.toInt())
+            .foregroundLoadColor(SEA.toColorInt())
             .camera(
                 CameraPosition.Builder()
                     .target(start?.let { LatLng(it.lat, it.lon) } ?: LatLng(42.6, 12.5))
@@ -101,14 +124,14 @@ fun RadarMap(
             .logoEnabled(false)
             .compassEnabled(false)
             .attributionGravity(Gravity.BOTTOM or Gravity.END)
-            .attributionTintColor(0xFF7F8C99.toInt())
+            .attributionTintColor(0xFF8E9099.toInt())
         MapView(context, options).apply {
             onCreate(null)
             getMapAsync { map ->
                 controller.map = map
                 ready = map
                 // Connected, but the map server does not answer: use the built-in map until the network changes
-                addOnDidFailLoadingMapListener { online = false }
+                addOnDidFailLoadingMapListener { serverDown = true }
                 map.addOnMapClickListener { at ->
                     val p = map.projection.toScreenLocation(at)
                     val r = 22 * resources.displayMetrics.density
@@ -130,14 +153,15 @@ fun RadarMap(
         val main = Handler(Looper.getMainLooper())
         val callback = object : ConnectivityManager.NetworkCallback() {
             private var blocked = false
+            override fun onAvailable(n: Network) { serverDown = false }
             override fun onCapabilitiesChanged(n: Network, c: NetworkCapabilities) {
-                online = !blocked && c.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+                connected = !blocked && c.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
             }
             override fun onBlockedStatusChanged(n: Network, isBlocked: Boolean) {
                 blocked = isBlocked
-                online = !isBlocked && isOnline(context)
+                connected = !isBlocked && isOnline(context)
             }
-            override fun onLost(n: Network) { online = false }
+            override fun onLost(n: Network) { connected = false }
         }
         cm.registerDefaultNetworkCallback(callback, main)
         onDispose { cm.unregisterNetworkCallback(callback) }
@@ -177,7 +201,10 @@ fun RadarMap(
     AndroidView({ view }, modifier.fillMaxSize())
 
     val bottomPx = with(LocalDensity.current) { (bottomInset + 8.dp).roundToPx() }
-    LaunchedEffect(style, bottomPx) {
+    val leftPx = with(LocalDensity.current) { leftInset.roundToPx() }
+    LaunchedEffect(style, bottomPx, leftPx) {
+        controller.coveredPx = bottomPx
+        controller.coveredLeftPx = leftPx
         controller.map?.uiSettings?.setAttributionMargins(0, 0, bottomPx / 8, bottomPx)
     }
 
@@ -209,13 +236,15 @@ private fun planes(aircraft: List<Aircraft>, selected: String?) = FeatureCollect
         val band = AltitudeScale.band(a)
         Feature.fromGeometry(Point.fromLngLat(a.lon!!, a.lat!!)).apply {
             addStringProperty("hex", a.hex)
-            addStringProperty("icon", (if (a.category == "A7") "heli-" else "plane-") + band)
+            val kind = if (a.category == "A7") "heli-" else "plane-"
+            addStringProperty("icon", kind + if (a.hex == selected) "sel" else if (a.emergency != null) "bad" else band.toString())
+            addStringProperty("badge", "badge-" + if (a.emergency != null) "bad" else band.toString())
             addNumberProperty("track", a.track ?: 0f)
             addNumberProperty("size", when (a.category) { "A1", "B1", "B4" -> 0.75; "A5" -> 1.2; else -> 1.0 })
             // Fades when the position gets old, so a lost aircraft does not look live
             addNumberProperty("opacity", if (a.positionAge > 15) 0.45 else 1.0)
             addNumberProperty("sel", if (a.hex == selected) 1 else 0)
-            addStringProperty("color", AltitudeScale.css(band))
+            addStringProperty("color", if (a.emergency != null) "#FF5A5F" else AltitudeScale.css(band))
             addStringProperty("label", a.name + (a.altitudeFt?.takeIf { !a.onGround }?.let { "\n" + feet(it) + arrow(a) } ?: ""))
         }
     }
@@ -247,12 +276,25 @@ private fun trails(trails: Map<String, List<TrailPoint>>, aircraft: List<Aircraf
     return FeatureCollection.fromFeatures(out)
 }
 
-/** Online style: Italian place names, and a sea that can be told apart from the land. */
+/** Online style: Italian place names, and only greys, so the aircraft are the one coloured thing on the map. */
 private fun localise(s: Style) {
-    s.getLayerAs<FillLayer>("water")?.setProperties(fillColor("#10283B"))
+    s.getLayerAs<BackgroundLayer>("background")?.setProperties(backgroundColor(LAND))
+    s.getLayerAs<FillLayer>("water")?.setProperties(fillColor(SEA))
+    for (id in listOf("landcover_ice_shelf", "landcover_glacier", "landuse_residential", "landcover_wood", "landuse_park"))
+        s.getLayerAs<FillLayer>(id)?.setProperties(fillColor(LAND))
+    for (id in listOf("waterway", "highway_path", "highway_minor", "highway_major_casing", "highway_motorway_casing"))
+        s.getLayerAs<LineLayer>(id)?.setProperties(lineColor("#33353C"))
+    for (id in listOf("highway_major_inner", "highway_major_subtle", "highway_motorway_inner", "highway_motorway_subtle"))
+        s.getLayerAs<LineLayer>(id)?.setProperties(lineColor("#2D2F35"))
+    for (id in listOf("boundary_state", "boundary_country_z0-4", "boundary_country_z5-"))
+        s.getLayerAs<LineLayer>(id)?.setProperties(
+            lineColor(if (id == "boundary_state") "#4A4D57" else "#7A7D88"),
+            // Territorial waters drew big circles in the open sea
+            lineOpacity(Expression.match(Expression.toNumber(Expression.coalesce(Expression.get("maritime"), Expression.literal(0))), Expression.literal(1f), Expression.stop(1, 0f))),
+        )
     val name = Expression.coalesce(Expression.get("name:it"), Expression.get("name:latin"), Expression.get("name"))
     for (layer in s.layers) if (layer is SymbolLayer && (layer.id.startsWith("place_") || layer.id == "water_name"))
-        layer.setProperties(textField(name), textColor("#8794A1"))
+        layer.setProperties(textField(name), textColor("#9B9DA7"))
 }
 
 private fun addLayers(context: Context, s: Style, font: String) {
@@ -260,24 +302,30 @@ private fun addLayers(context: Context, s: Style, font: String) {
     for (band in 0..AltitudeScale.UNKNOWN) {
         s.addImage("plane-$band", icon(PLANE, AltitudeScale.argb(band), density))
         s.addImage("heli-$band", icon(HELI, AltitudeScale.argb(band), density))
+        s.addImage("badge-$band", badge(AltitudeScale.argb(band), density))
     }
+    s.addImage("badge-bad", badge(0xFFFF5A5F.toInt(), density))
+    s.addImage("plane-bad", icon(PLANE, 0xFFFF5A5F.toInt(), density))
+    s.addImage("heli-bad", icon(HELI, 0xFFFF5A5F.toInt(), density))
+    s.addImage("plane-sel", icon(PLANE, NIGHT, density, outline = false))
+    s.addImage("heli-sel", icon(HELI, NIGHT, density, outline = false))
     for (id in listOf("me", "trails", "planes", "plane-labels")) s.addSource(GeoJsonSource(id))
 
     s.addLayer(
         CircleLayer("me", "me").withProperties(
-            circleRadius(6f), circleColor("#4DA3FF"), circleStrokeColor("#FFFFFF"), circleStrokeWidth(2f)
+            circleRadius(6f), circleColor("#FFFFFF"), circleStrokeColor("rgba(255,255,255,0.22)"), circleStrokeWidth(8f)
         )
     )
     s.addLayer(
         LineLayer("trails", "trails").withProperties(
             lineColor(Expression.toColor(Expression.get("color"))),
             lineOpacity(Expression.get("opacity")),
-            lineWidth(2.5f), lineCap(Property.LINE_CAP_ROUND), lineJoin(Property.LINE_JOIN_ROUND),
+            lineWidth(3f), lineCap(Property.LINE_CAP_ROUND), lineJoin(Property.LINE_JOIN_ROUND),
         )
     )
     s.addLayer(
-        CircleLayer("ring", "planes").withProperties(
-            circleRadius(22f), circleColor("rgba(255,255,255,0.10)"), circleStrokeColor("#FFFFFF"), circleStrokeWidth(1.5f)
+        SymbolLayer("badge", "planes").withProperties(
+            iconImage(Expression.get("badge")), iconAllowOverlap(true), iconIgnorePlacement(true),
         ).withFilter(Expression.eq(Expression.get("sel"), Expression.literal(1)))
     )
     s.addLayer(
@@ -295,10 +343,12 @@ private fun addLayers(context: Context, s: Style, font: String) {
         SymbolLayer("plane-labels", "plane-labels").withProperties(
             textField(Expression.get("label")),
             textFont(arrayOf(font)),
-            textSize(11.5f), textColor(Expression.toColor(Expression.get("color"))),
-            textHaloColor("#0B1118"), textHaloWidth(1.6f),
+            textSize(12.5f), textColor(Expression.toColor(Expression.get("color"))),
+            textHaloColor("#0B0B0E"), textHaloWidth(1.6f),
             textAnchor(Property.TEXT_ANCHOR_LEFT), textJustify(Property.TEXT_JUSTIFY_LEFT),
-            textOffset(arrayOf(1.6f, 0f)),
+            textOffset(Expression.switchCase(
+                Expression.eq(Expression.get("sel"), Expression.literal(1)), Expression.literal(arrayOf(2.7f, 0f)), Expression.literal(arrayOf(1.6f, 0f)),
+            )),
             // Without overlap the labels would flicker in and out at every update
             textAllowOverlap(true), textIgnorePlacement(true),
             symbolSortKey(Expression.product(Expression.literal(-1), Expression.get("sel"))),
@@ -312,7 +362,18 @@ private const val PLANE =
 private const val HELI =
     "M32,12 C37,12 40,17 40,24 C40,31 37,35 34,37 L34,52 L39,54 L39,58 L25,58 L25,54 L30,52 L30,37 C27,35 24,31 24,24 C24,17 27,12 32,12 Z M8,4 L11,1 L56,44 L53,47 Z M53,1 L56,4 L11,47 L8,44 Z"
 
-private fun icon(path: String, color: Int, density: Float): Bitmap {
+/** The scalloped shape behind the selected aircraft, in the colour of its altitude. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+private fun badge(color: Int, density: Float): Bitmap {
+    val px = (58 * density).toInt()
+    val bitmap = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(bitmap)
+    canvas.scale(px.toFloat(), px.toFloat())
+    canvas.drawPath(MaterialShapes.Cookie9Sided.toPath(), Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color })
+    return bitmap
+}
+
+private fun icon(path: String, color: Int, density: Float, outline: Boolean = true): Bitmap {
     val px = (32 * density).toInt()
     val bitmap = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888)
     val canvas = Canvas(bitmap)
@@ -322,8 +383,8 @@ private fun icon(path: String, color: Int, density: Float): Bitmap {
     paint.style = Paint.Style.STROKE
     paint.strokeJoin = Paint.Join.ROUND
     paint.strokeWidth = 5f
-    paint.color = 0xFF0B1118.toInt()
-    canvas.drawPath(shape, paint)
+    paint.color = NIGHT
+    if (outline) canvas.drawPath(shape, paint)
     paint.style = Paint.Style.FILL
     paint.color = color
     canvas.drawPath(shape, paint)

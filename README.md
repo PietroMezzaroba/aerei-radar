@@ -8,10 +8,11 @@ App Android: attacchi una RTL-SDR (Blog V4, V3 o compatibile 0bda:2838 / 0bda:28
 - `Receiver.kt` trova la chiavetta, chiede il permesso USB e passa il file descriptor al codice nativo.
 - `cpp/core.c` la sintonizza su 1090 MHz a 2,4 MS/s e dà i campioni al decoder di dump1090-fa, con guadagno adattivo. Una volta al secondo produce un'istantanea JSON.
 - `RadarMap.kt` disegna aerei, scie ed etichette su MapLibre. Con Internet usa OpenFreeMap (scuro); senza, passa da sola alla mappa inclusa nell'app: Europa con stati, regioni, province italiane con sigla, città, laghi e fiumi.
+- `Theme.kt` e `RadarScreen.kt` sono l'interfaccia (Material 3 Expressive): il colore indica sempre la quota, dall'arancio vicino a terra al viola in crociera; il rosso è solo per le emergenze.
 - Quando l'app non è visibile la chiavetta viene rilasciata.
 
 ## Compilare e installare
-Servono JDK 17, SDK Android 36, NDK 27.2.12479018 e CMake.
+Servono JDK 17, SDK Android 37, NDK 27.2.12479018 e CMake.
 
     JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home ./gradlew :app:assembleDebug
     adb install -r app/build/outputs/apk/debug/app-debug.apk
@@ -33,6 +34,8 @@ Mappa offline: `tools/make_map.py` la ricostruisce dai dati Natural Earth e GeoN
 Registro dell'app (ultimi 256-512 KB): `adb shell run-as com.pietro.aereiradar cat files/radar.log`
 
 Mappe: OpenFreeMap, © OpenMapTiles, © OpenStreetMap. Mappa offline: Natural Earth (pubblico dominio), città GeoNames (CC-BY).
+
+Carattere: Google Sans Flex, SIL Open Font License 1.1 (`licenze/GoogleSansFlex-OFL.txt`), ridotto alle lettere latine.
 
 ## Licenza
 GPL 2.0 o successiva (`LICENSE`), come dump1090-fa e librtlsdr; libusb è LGPL 2.1.

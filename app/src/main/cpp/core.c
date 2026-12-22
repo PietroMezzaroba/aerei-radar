@@ -432,6 +432,8 @@ char *core_snapshot(void)
     bool first = true;
     for (struct aircraft *a = Modes.aircrafts; a; a = a->next) {
         if (!a->reliable || (a->addr & MODES_NON_ICAO_ADDRESS)) continue;
+        // The decoder keeps it for five minutes, but after 70 seconds nothing is known about it any more
+        if (now > a->seen + 70000) continue;
         double sig = 0;
         for (int i = 0; i < 8; i++) sig += a->signalLevel[i];
         add(&b, "%s{\"hex\":\"%06X\",\"seen\":%.1f,\"messages\":%ld,\"rssi\":%.1f", first ? "" : ",",

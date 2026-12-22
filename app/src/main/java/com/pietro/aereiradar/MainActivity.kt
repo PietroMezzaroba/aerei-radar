@@ -42,7 +42,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge(SystemBarStyle.dark(0), SystemBarStyle.dark(0))
         val last = prefs.getString("last", null)?.split(",")?.mapNotNull { it.toDoubleOrNull() }
             ?.takeIf { it.size == 2 }?.let { Position(it[0], it[1]) }
-        last?.let { receiver.setPosition(it) }
+        // Not for the decoder: far from here it would throw away the position of every aircraft
         setContent { RadarScreen(receiver, me, last) }
 
         lifecycleScope.launch {
@@ -82,7 +82,8 @@ class MainActivity : ComponentActivity() {
 
     @SuppressLint("MissingPermission")
     private fun startLocation() {
-        if (!hasLocation() || !locations.isProviderEnabled(LocationManager.FUSED_PROVIDER)) return
+        // With location off the request waits: the updates begin when it is turned on
+        if (!hasLocation() || !locations.hasProvider(LocationManager.FUSED_PROVIDER)) return
         locations.getLastKnownLocation(LocationManager.FUSED_PROVIDER)?.let(onLocation::onLocationChanged)
         locations.requestLocationUpdates(LocationManager.FUSED_PROVIDER, 15_000, 50f, onLocation)
     }

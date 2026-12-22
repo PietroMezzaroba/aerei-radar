@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="sfondo">#0B1118</color>
+    <color name="sfondo">#000000</color>
+    <color name="icona">#FFC41C</color>
     <style name="Theme.Aerei" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/sfondo</item>
         <item name="android:forceDarkAllowed">false</item>

@@ -8,3 +8,9 @@ tests/data/
 *.jks
 *.keystore
 *.apk
+*.aab
+*.p12
+firma.properties
+
+# Material for the store, kept on this computer
+play/

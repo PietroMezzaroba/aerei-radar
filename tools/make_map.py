@@ -139,7 +139,7 @@ for f in load('ne_10m_rivers_lake_centerlines'):
 write('water.geojson', water)
 
 # --- style ---------------------------------------------------------------------------------------
-sea, ink = '#10283B', '#0B1118'
+sea, ink = '#08090B', '#0B0B0E'
 z = lambda *s: ['interpolate', ['linear'], ['zoom'], *s]
 is_ = lambda k, v: ['==', ['get', k], v]
 def line(i, l, color, width, **kw):
@@ -154,16 +154,16 @@ src = {n: {'type': 'geojson', 'data': f'asset://{n}.geojson', 'tolerance': .3} f
 src['land']['attribution'] = 'Natural Earth, GeoNames'
 json.dump({'version': 8, 'name': 'offline', 'glyphs': 'asset://glyphs/{fontstack}/{range}.pbf', 'sources': src, 'layers': [
     {'id': 'sea', 'type': 'background', 'paint': {'background-color': sea}},
-    {'id': 'world', 'type': 'fill', 'source': 'world', 'paint': {'fill-color': '#1A2027', 'fill-outline-color': '#5A6875'}},
-    {'id': 'land', 'type': 'fill', 'source': 'land', 'paint': {'fill-color': '#1A2027', 'fill-antialias': False}},
+    {'id': 'world', 'type': 'fill', 'source': 'world', 'paint': {'fill-color': '#24262B', 'fill-outline-color': '#4A4D57'}},
+    {'id': 'land', 'type': 'fill', 'source': 'land', 'paint': {'fill-color': '#24262B', 'fill-antialias': False}},
     {'id': 'lake', 'type': 'fill', 'source': 'water', 'filter': ['!', ['has', 'r']], 'paint': {'fill-color': sea}},
-    {'id': 'river', 'type': 'line', 'source': 'water', 'minzoom': 5, 'filter': ['has', 'r'], 'paint': {'line-color': '#1D4663', 'line-width': z(5, .5, 9, 1.8)}},
-    line('coast', 0, '#3D5568', z(4, .5, 9, 1.2)),
-    line('province', 3, '#46525F', z(6, .5, 9, 1.2), minzoom=5.8, paint={'line-dasharray': [3, 2]}),
-    line('region', 2, '#7C8B99', z(4.5, .4, 9, 1.8), minzoom=4.5),
-    line('country', 1, '#C2CCD6', z(3, .6, 9, 2.4)),
-    text('names-country', ['all', is_('k', 'country'), ['<=', ['get', 'r'], ['step', ['zoom'], 3, 3, 5, 4.5, 8]]], 12, '#B4BFCA', ['get', 'p'], maxzoom=5.5),
-    text('names-region', is_('k', 'region'), z(5.5, 11, 8, 14), '#A9B6C2', ['get', 'r'], minzoom=5.5, maxzoom=9.5, layout={'text-transform': 'uppercase', 'text-letter-spacing': .08}),
-    text('names-city', ['all', is_('k', 'city'), ['<=', ['get', 'r'], ['step', ['zoom'], 1, 5.5, 2, 6.5, 3, 8, 4, 9, 5]]], z(5, 10.5, 9, 13), '#8794A1', ['get', 'p'], minzoom=4.5),
-    text('names-province', is_('k', 'province'), 11, '#5F6D7A', minzoom=7.2),
+    {'id': 'river', 'type': 'line', 'source': 'water', 'minzoom': 5, 'filter': ['has', 'r'], 'paint': {'line-color': '#17191D', 'line-width': z(5, .5, 9, 1.8)}},
+    line('coast', 0, '#3B3E46', z(4, .5, 9, 1.2)),
+    line('province', 3, '#3B3E46', z(6, .5, 9, 1.2), minzoom=5.8, paint={'line-dasharray': [3, 2]}),
+    line('region', 2, '#5D606B', z(4.5, .4, 9, 1.8), minzoom=4.5),
+    line('country', 1, '#A5A8B3', z(3, .6, 9, 2.4)),
+    text('names-country', ['all', is_('k', 'country'), ['<=', ['get', 'r'], ['step', ['zoom'], 3, 3, 5, 4.5, 8]]], 12, '#B9B9C2', ['get', 'p'], maxzoom=5.5),
+    text('names-region', is_('k', 'region'), z(5.5, 11, 8, 14), '#A9ABB5', ['get', 'r'], minzoom=5.5, maxzoom=9.5, layout={'text-transform': 'uppercase', 'text-letter-spacing': .08}),
+    text('names-city', ['all', is_('k', 'city'), ['<=', ['get', 'r'], ['step', ['zoom'], 1, 5.5, 2, 6.5, 3, 8, 4, 9, 5]]], z(5, 10.5, 9, 13), '#9B9DA7', ['get', 'p'], minzoom=4.5),
+    text('names-province', is_('k', 'province'), 11, '#7F818B', minzoom=7.2),
 ]}, open(OUT + 'offline.json', 'w'))
