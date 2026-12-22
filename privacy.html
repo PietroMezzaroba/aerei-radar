@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Informativa sulla privacy di Chi vola?</title>
+<meta name="description" content="Quali dati usa l’app Chi vola?, perché, e come cancellarli.">
+<link rel="icon" href="icona.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0b0b0e">
+<link rel="preload" href="google-sans-flex.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+<style>
+.policy { padding-block: var(--space-3xl) var(--section-gap-s); }
+.policy h1 { font-size: var(--text-display-s); max-width: 18ch; overflow-wrap: anywhere; }
+.policy .date { color: var(--color-muted); margin-top: var(--space-md); }
+.policy section { border-top: 1px solid var(--color-rule); padding-block: var(--space-lg); display: grid; column-gap: var(--gap-columns); grid-template-columns: minmax(0, 1fr); }
+.policy section:first-of-type { margin-top: var(--space-2xl); }
+.policy h2 { font-size: var(--text-xl); margin-bottom: var(--space-sm); }
+.policy p { max-width: 65ch; }
+.policy section p + p { margin-top: var(--space-sm); }
+@media (min-width: 800px) { .policy section { grid-template-columns: 16rem minmax(0, 1fr); } .policy h2 { grid-row: 1 / span 9; } .policy section p { grid-column: 2; } }
+</style>
+</head>
+<body>
+<header class="nav"><div class="container"><a class="wordmark" href="./">Chi vola?</a><a class="code" href="https://github.com/PietroMezzaroba/aerei-radar">GitHub</a></div></header>
+<main class="policy prose"><div class="container"><h1>Informativa sulla privacy di Chi vola?</h1><p class="date">Aggiornata il 22 dicembre 2026</p><section><h2>In breve</h2><p>Chi vola?, che prima si chiamava Aerei Radar, non ha account, pubblicità né statistiche. Lo sviluppatore non riceve nessun dato dall’app.</p><p>L’unico servizio esterno è OpenFreeMap, da cui arriva la mappa quando il telefono è in rete.</p></section><section><h2>Chi la pubblica</h2><p>L’app è pubblicata su Google Play da <strong>Officina Icaro</strong>, cioè Pietro Mezzaroba.</p><p>Per domande sulla privacy scrivi all’indirizzo email indicato nella scheda dell’app su Google Play, oppure apri una segnalazione su <a href="https://github.com/PietroMezzaroba/aerei-radar/issues">GitHub</a>. Le segnalazioni su GitHub sono pubbliche: non metterci dati personali.</p></section><section><h2>Posizione</h2><p>Se dai il permesso, l’app legge la posizione solo mentre è aperta sullo schermo.</p><p>Dalla versione 2.2 chiede solo la posizione approssimativa, che Android arrotonda a circa 2 km. Le versioni precedenti, con il nome Aerei Radar, possono leggere anche quella precisa, se lo permetti.</p><p>La usa sul telefono per centrare la mappa, calcolare la distanza degli aerei e decodificare meglio le loro posizioni.</p><p>Ultima posizione: resta salvata nell’area privata dell’app, per riaprire la mappa nello stesso punto. Non viene inviata allo sviluppatore.</p><p>Il permesso è facoltativo. Senza, l’app funziona ma non mostra le distanze.</p></section><section><h2>Mappa online</h2><p>Con la rete, l’app scarica la mappa da <a href="https://openfreemap.org">OpenFreeMap</a>. Come ogni richiesta Internet, contiene l’indirizzo IP del telefono e la zona di mappa da mostrare. All’avvio la zona è quella intorno alla tua posizione, se hai dato il permesso.</p><p>OpenFreeMap tratta queste richieste secondo la sua <a href="https://openfreemap.org/privacy/">informativa</a>. Il traffico viaggia cifrato (HTTPS).</p><p>Senza rete l’app usa la mappa inclusa e non invia niente.</p></section><section><h2>Chiavetta e registro</h2><p>I segnali radio degli aerei vengono decodificati sul telefono e non sono inviati a nessuno.</p><p>L’app tiene un registro tecnico nella sua area privata: modello della chiavetta, errori, numero di messaggi, nominativi degli aerei ricevuti e distanza massima. Non contiene le tue coordinate e non viene inviato. Quando è pieno, le righe più vecchie vengono eliminate.</p></section><section><h2>Conservazione e cancellazione</h2><p>Ultima posizione, registro e mappe scaricate restano sul telefono finché non li cancelli.</p><p>Per eliminare tutto: Impostazioni di Android, App, Chi vola? (Aerei Radar nelle versioni precedenti), Spazio di archiviazione, Cancella dati. Oppure disinstalla l’app.</p></section><section><h2>Permessi</h2><p>Posizione: per gli usi descritti sopra.</p><p>Internet e stato della rete: per la mappa online e per passare da sola a quella inclusa.</p><p>USB: per usare la chiavetta. Lo chiede Android quando la colleghi.</p></section><section><h2>Modifiche</h2><p>Se questa informativa cambia, la nuova versione viene pubblicata in questa pagina con la data aggiornata.</p></section></div></main>
+</body>
+</html>

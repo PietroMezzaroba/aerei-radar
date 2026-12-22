@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aerei Radar, gli aerei ADS-B sul telefono con una RTL-SDR</title>
+<meta name="description" content="App Android: attacchi una chiavetta RTL-SDR alla USB-C e vedi sulla mappa gli aerei che passano, senza servizi di tracciamento.">
+<meta property="og:title" content="Aerei Radar">
+<meta property="og:description" content="App Android: attacchi una chiavetta RTL-SDR alla USB-C e vedi sulla mappa gli aerei che passano, senza servizi di tracciamento.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://pietromezzaroba.github.io/aerei-radar/">
+<meta property="og:image" content="https://pietromezzaroba.github.io/aerei-radar/img/copertina.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icona.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0b0b0e">
+<link rel="preload" href="google-sans-flex.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<div class="field" data-gauge="aerei" style="--field:color-mix(in oklab, var(--scale-4) 8%, var(--scale-3))">
+<header class="nav"><div class="container"><a class="wordmark" href="#top" aria-label="Aerei Radar, inizio pagina">Aerei Radar</a><nav aria-label="Sezioni"><ul>
+<li><a href="#schermate">Schermate</a></li><li><a href="#scheda">Scheda</a></li><li><a href="#come">Come funziona</a></li><li><a href="https://github.com/PietroMezzaroba/aerei-radar">GitHub</a></li></ul></nav></div></header>
+<main id="top">
+<section class="hero"><div class="container"><div class="hero__text">
+<h1>Gli aerei sopra casa, dall’antenna</h1><p class="lead">Attacchi una chiavetta RTL-SDR al telefono e la mappa si riempie.</p>
+<div class="actions"><a class="btn btn--primary" href="https://github.com/PietroMezzaroba/aerei-radar/releases/latest">Scarica l’APK</a><a class="btn" href="https://github.com/PietroMezzaroba/aerei-radar">Guarda il codice</a></div></div>
+<p class="datum"><span class="datum__value datum__value--aerei" data-value>24.600</span><span class="datum__line"><span data-first>piedi, 7.498 m</span><span data-second>DEMO03 in salita, 741 km/h</span></span></p>
+<figure class="instrument"><div class="instrument__panel sky"><img src="img/campo.webp" width="1080" height="1560" alt="La mappa dell’app sul golfo di Napoli, con undici aerei di prova" fetchpriority="high"><button type="button" class="plane" style="left:38.1%;top:19.2%" data-nome="DEMO05" data-ft="39000" data-kt="470" data-stato="in crociera" aria-pressed="false" aria-label="DEMO05, 39.000 piedi, in crociera"></button><button type="button" class="plane" style="left:22.2%;top:44.6%" data-nome="DEMO01" data-ft="36000" data-kt="450" data-stato="in crociera" aria-pressed="false" aria-label="DEMO01, 36.000 piedi, in crociera"></button><button type="button" class="plane" style="left:67.6%;top:92.3%" data-nome="DEMO07" data-ft="31000" data-kt="430" data-stato="in crociera" aria-pressed="false" aria-label="DEMO07, 31.000 piedi, in crociera"></button><button type="button" class="plane" style="left:76.5%;top:23.3%" data-nome="DEMO11" data-ft="27325" data-kt="340" data-stato="in salita" aria-pressed="false" aria-label="DEMO11, 27.325 piedi, in salita"></button><button type="button" class="plane" style="left:26.3%;top:80.1%" data-nome="DEMO03" data-ft="24600" data-kt="400" data-stato="in salita" aria-pressed="true" aria-label="DEMO03, 24.600 piedi, in salita"></button><button type="button" class="plane" style="left:39.1%;top:50.6%" data-nome="DEMO10" data-ft="23450" data-kt="320" data-stato="in discesa" aria-pressed="false" aria-label="DEMO10, 23.450 piedi, in discesa"></button><button type="button" class="plane" style="left:18.3%;top:65.8%" data-nome="DEMO09" data-ft="16850" data-kt="280" data-stato="in discesa" aria-pressed="false" aria-label="DEMO09, 16.850 piedi, in discesa"></button><button type="button" class="plane" style="left:79.6%;top:42.3%" data-nome="DEMO02" data-ft="10275" data-kt="290" data-stato="in discesa" aria-pressed="false" aria-label="DEMO02, 10.275 piedi, in discesa"></button><button type="button" class="plane" style="left:55.9%;top:77.2%" data-nome="DEMO08" data-ft="7525" data-kt="220" data-stato="in salita" aria-pressed="false" aria-label="DEMO08, 7.525 piedi, in salita"></button><button type="button" class="plane" style="left:85.7%;top:69.5%" data-nome="DEMO06" data-ft="5150" data-kt="210" data-stato="in discesa" aria-pressed="false" aria-label="DEMO06, 5.150 piedi, in discesa"></button><button type="button" class="plane" style="left:63.1%;top:57.8%" data-nome="DEMO04" data-ft="2775" data-kt="150" data-stato="in salita" aria-pressed="false" aria-label="DEMO04, 2.775 piedi, in salita"></button></div><figcaption>Tocca un aereo. Sono finti, la mappa è quella dell’app.</figcaption></figure>
+</div></section>
+</main>
+</div>
+<section class="section" id="schermate"><div class="container"><div class="head"><h2>Il colore è la quota</h2><p>Quello che vedi arriva dalla tua antenna, via radio. Nessun sito di tracciamento.</p></div>
+<ul class="scale" aria-hidden="true">
+<li style="--a:var(--scale-0);--b:var(--scale-1);--m:0;--h:12"></li>
+<li style="--a:var(--scale-0);--b:var(--scale-1);--m:13;--h:14"></li>
+<li style="--a:var(--scale-0);--b:var(--scale-1);--m:26;--h:17"></li>
+<li style="--a:var(--scale-0);--b:var(--scale-1);--m:38;--h:19"></li>
+<li style="--a:var(--scale-0);--b:var(--scale-1);--m:51;--h:21"></li>
+<li style="--a:var(--scale-0);--b:var(--scale-1);--m:64;--h:23"></li>
+<li style="--a:var(--scale-0);--b:var(--scale-1);--m:77;--h:26"></li>
+<li style="--a:var(--scale-0);--b:var(--scale-1);--m:90;--h:28"></li>
+<li style="--a:var(--scale-1);--b:var(--scale-2);--m:3;--h:30"></li>
+<li style="--a:var(--scale-1);--b:var(--scale-2);--m:15;--h:32"></li>
+<li style="--a:var(--scale-1);--b:var(--scale-2);--m:28;--h:35"></li>
+<li style="--a:var(--scale-1);--b:var(--scale-2);--m:41;--h:37"></li>
+<li style="--a:var(--scale-1);--b:var(--scale-2);--m:54;--h:39"></li>
+<li style="--a:var(--scale-1);--b:var(--scale-2);--m:67;--h:41"></li>
+<li style="--a:var(--scale-1);--b:var(--scale-2);--m:79;--h:44"></li>
+<li style="--a:var(--scale-1);--b:var(--scale-2);--m:92;--h:46"></li>
+<li style="--a:var(--scale-2);--b:var(--scale-3);--m:5;--h:48"></li>
+<li style="--a:var(--scale-2);--b:var(--scale-3);--m:18;--h:50"></li>
+<li style="--a:var(--scale-2);--b:var(--scale-3);--m:31;--h:53"></li>
+<li style="--a:var(--scale-2);--b:var(--scale-3);--m:44;--h:55"></li>
+<li style="--a:var(--scale-2);--b:var(--scale-3);--m:56;--h:57"></li>
+<li style="--a:var(--scale-2);--b:var(--scale-3);--m:69;--h:59"></li>
+<li style="--a:var(--scale-2);--b:var(--scale-3);--m:82;--h:62"></li>
+<li style="--a:var(--scale-2);--b:var(--scale-3);--m:95;--h:64"></li>
+<li style="--a:var(--scale-3);--b:var(--scale-4);--m:8;--h:66"></li>
+<li style="--a:var(--scale-3);--b:var(--scale-4);--m:21;--h:68"></li>
+<li style="--a:var(--scale-3);--b:var(--scale-4);--m:33;--h:71"></li>
+<li style="--a:var(--scale-3);--b:var(--scale-4);--m:46;--h:73"></li>
+<li style="--a:var(--scale-3);--b:var(--scale-4);--m:59;--h:75"></li>
+<li style="--a:var(--scale-3);--b:var(--scale-4);--m:72;--h:77"></li>
+<li style="--a:var(--scale-3);--b:var(--scale-4);--m:85;--h:80"></li>
+<li style="--a:var(--scale-3);--b:var(--scale-4);--m:97;--h:82"></li>
+<li style="--a:var(--scale-4);--b:var(--scale-5);--m:10;--h:84"></li>
+<li style="--a:var(--scale-4);--b:var(--scale-5);--m:23;--h:86"></li>
+<li style="--a:var(--scale-4);--b:var(--scale-5);--m:36;--h:89"></li>
+<li style="--a:var(--scale-4);--b:var(--scale-5);--m:49;--h:91"></li>
+<li style="--a:var(--scale-4);--b:var(--scale-5);--m:62;--h:93"></li>
+<li style="--a:var(--scale-4);--b:var(--scale-5);--m:74;--h:95"></li>
+<li style="--a:var(--scale-4);--b:var(--scale-5);--m:87;--h:98"></li>
+<li style="--a:var(--scale-4);--b:var(--scale-5);--m:100;--h:100"></li>
+</ul><div class="scale-ends"><span>a terra</span><span>in crociera, 40.000 piedi</span></div></div>
+<ul class="rail" tabindex="0" aria-label="Schermate dell’app">
+<li><figure class="shot"><img src="img/mappa.webp" width="720" height="1566" alt="Mappa del golfo di Napoli con undici aerei di prova, colorati per quota, e la scala delle quote in basso" loading="lazy" decoding="async"><figcaption>Gli aerei di prova sul golfo di Napoli</figcaption></figure></li>
+<li><figure class="shot"><img src="img/elenco.webp" width="720" height="1566" alt="Elenco degli aerei in ordine di quota: ogni riga ha il colore e la lunghezza della sua quota" loading="lazy" decoding="async"><figcaption>L’elenco, dal più alto al più basso</figcaption></figure></li>
+<li><figure class="shot"><img src="img/aereo.webp" width="720" height="1566" alt="Scheda di un aereo su fondo verde acqua: 24.825 piedi, 741 km/h, in salita" loading="lazy" decoding="async"><figcaption>Un tocco, e la scheda prende il colore della quota</figcaption></figure></li>
+</ul></section>
+<section class="section" id="scheda"><div class="container"><div class="head"><h2>Cosa c’è dentro</h2><p>Versione 2.0, Android 12 o successivo, APK da 51 MB.</p></div><dl class="sheet">
+<div><dt>Chiavetta</dt><dd>RTL-SDR Blog V4, V3 o compatibili</dd></div>
+<div><dt>Ricezione</dt><dd>1090 MHz a 2,4 MS/s, guadagno adattivo</dd></div>
+<div><dt>Decoder</dt><dd>dump1090-fa, compilato nell’app</dd></div>
+<div><dt>Mappa</dt><dd>OpenFreeMap con la rete, Europa offline senza</dd></div>
+<div><dt>Licenza</dt><dd>GPL 2.0 o successiva, <a href="https://github.com/PietroMezzaroba/aerei-radar">codice su GitHub</a></dd></div>
+</dl></div></section>
+<section class="section" id="come"><div class="container"><div class="head"><h2>Dalla chiavetta allo schermo</h2><p>Si installa a mano, scaricando l’APK dalle release.</p></div><ol class="steps">
+<li><h3>Attacca</h3><p>La chiavetta nella USB-C.</p></li>
+<li><h3>Permetti</h3><p>Il permesso USB, e l’app si apre.</p></li>
+<li><h3>Ascolta</h3><p>I messaggi ADS-B a 1090 MHz.</p></li>
+<li><h3>Guarda</h3><p>Aerei e scie, aggiornati ogni secondo.</p></li>
+</ol></div></section>
+<section aria-labelledby="serie"><h2 class="visually-hidden" id="serie">Le altre due app</h2><ul class="series">
+<li><a class="field" style="--field:color-mix(in oklab, var(--scale-5) 60%, var(--scale-4))" href="https://pietromezzaroba.github.io/volo-cockpit/"><span><span class="title">Volo Cockpit</span><span class="what">Il volo dal finestrino, coi sensori del telefono</span></span><img src="img/altra-volo.webp" width="480" height="800" alt="" loading="lazy" decoding="async"></a></li>
+<li><a class="field" style="--field:color-mix(in oklab, var(--scale-2) 0%, var(--scale-1))" href="https://pietromezzaroba.github.io/sintonia-sdr/"><span><span class="title">Sintonia SDR</span><span class="what">Spettro, decoder e scanner radio</span></span><img src="img/altra-sintonia.webp" width="480" height="800" alt="" loading="lazy" decoding="async"></a></li>
+</ul></section>
+<footer class="foot"><div class="container"><p class="wordmark">Aerei Radar</p><div class="credits">
+<p>Codice di terzi nell’app: <a href="https://github.com/flightaware/dump1090">dump1090-fa</a>, <a href="https://github.com/libusb/libusb">libusb</a> (LGPL 2.1), <a href="https://github.com/rtlsdrblog/rtl-sdr-blog">rtl-sdr-blog</a>.</p>
+<p>Mappe: OpenFreeMap, © OpenMapTiles, © OpenStreetMap. Mappa offline: Natural Earth (pubblico dominio), città GeoNames (CC BY).</p>
+<p>Fatta da <a href="https://github.com/PietroMezzaroba">Pietro Mezzaroba</a>. L’APK è firmato con una chiave di sviluppo: Android chiederà di permettere l’installazione da questa fonte.</p>
+<p><a href="privacy.html">Informativa sulla privacy</a></p>
+</div></div></footer>
+<script src="strumento.js"></script>
+</body>
+</html>
