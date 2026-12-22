@@ -1,5 +1,7 @@
 # Aerei Radar
 
+<a href="https://pietromezzaroba.github.io/aerei-radar/"><img src="https://pietromezzaroba.github.io/aerei-radar/img/copertina.png" alt="Aerei Radar: gli aerei di prova sulla mappa, ognuno col colore della sua quota" width="100%"></a>
+
 **[Pagina del progetto](https://pietromezzaroba.github.io/aerei-radar/)** · **[Scarica l'APK](https://github.com/PietroMezzaroba/aerei-radar/releases/latest)**
 
 App Android: attacchi una RTL-SDR (Blog V4, V3 o compatibile 0bda:2838 / 0bda:2832) alla USB-C del telefono e vedi gli aerei ADS-B sulla mappa. Non usa servizi di tracciamento: tutto quello che mostra arriva dall'antenna.
